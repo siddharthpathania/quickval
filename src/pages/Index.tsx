@@ -50,6 +50,23 @@ const Index = () => {
 
       const result = await response.json();
       setValuationData(result);
+
+      // Save to Google Sheets
+      await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/save-to-sheets`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            ...data,
+            valuationLow: result.valuation.lowEstimate,
+            valuationMid: result.valuation.midEstimate,
+            valuationHigh: result.valuation.highEstimate,
+          }),
+        }
+      ).catch(error => console.error('Failed to save to sheets:', error));
     } catch (error) {
       console.error('Error generating valuation:', error);
     }

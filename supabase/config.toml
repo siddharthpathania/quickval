@@ -2,3 +2,6 @@ project_id = "hkcnjboawugapjswywdd"
 
 [functions.generate-valuation]
 verify_jwt = false
+
+[functions.save-to-sheets]
+verify_jwt = false
