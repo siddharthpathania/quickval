@@ -15,48 +15,12 @@ interface FormData {
 
 interface ValuationResultsProps {
   formData: FormData;
+  valuationData: any;
 }
 
-const ValuationResults: React.FC<ValuationResultsProps> = ({ formData }) => {
-  // Mock valuation data - in real app this would come from API
-  const valuation = {
-    lowEstimate: 385000,
-    midEstimate: 425000,
-    highEstimate: 465000,
-    confidence: 87,
-    marketTrend: 'rising',
-    trendPercentage: 3.2,
-  };
-
-  const comparableProperties = [
-    {
-      address: '1245 Oak Street',
-      price: 435000,
-      beds: 3,
-      baths: 2,
-      sqft: 1850,
-      soldDate: '15 days ago',
-      distance: '0.2 miles away',
-    },
-    {
-      address: '892 Pine Avenue',
-      price: 398500,
-      beds: 3,
-      baths: 2,
-      sqft: 1720,
-      soldDate: '23 days ago',
-      distance: '0.4 miles away',
-    },
-    {
-      address: '2156 Elm Drive',
-      price: 448200,
-      beds: 4,
-      baths: 2.5,
-      sqft: 1920,
-      soldDate: '31 days ago',
-      distance: '0.6 miles away',
-    },
-  ];
+const ValuationResults: React.FC<ValuationResultsProps> = ({ formData, valuationData }) => {
+  const valuation = valuationData.valuation;
+  const comparableProperties = valuationData.comparableProperties;
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {

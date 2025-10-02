@@ -22,10 +22,37 @@ type AppState = 'form' | 'loading' | 'results';
 const Index = () => {
   const [appState, setAppState] = useState<AppState>('form');
   const [formData, setFormData] = useState<FormData | null>(null);
+  const [valuationData, setValuationData] = useState<any>(null);
 
-  const handleFormComplete = (data: FormData) => {
+  const handleFormComplete = async (data: FormData) => {
     setFormData(data);
     setAppState('loading');
+    
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-valuation`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            address: data.address,
+            bedrooms: data.bedrooms,
+            timeline: data.timeline,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Failed to generate valuation');
+      }
+
+      const result = await response.json();
+      setValuationData(result);
+    } catch (error) {
+      console.error('Error generating valuation:', error);
+    }
   };
 
   const handleLoadingComplete = () => {
@@ -134,7 +161,7 @@ const Index = () => {
             Based on current market data and comparable properties in your area
           </p>
         </div>
-        {formData && <ValuationResults formData={formData} />}
+        {formData && valuationData && <ValuationResults formData={formData} valuationData={valuationData} />}
       </div>
     </main>
   );
