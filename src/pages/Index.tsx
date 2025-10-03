@@ -45,7 +45,9 @@ const Index = () => {
       );
 
       if (!response.ok) {
-        throw new Error('Failed to generate valuation');
+        const errorData = await response.json().catch(() => ({ error: 'Failed to generate valuation' }));
+        console.error('Valuation API error:', errorData);
+        throw new Error(errorData.error || 'Failed to generate valuation');
       }
 
       const result = await response.json();
@@ -67,8 +69,13 @@ const Index = () => {
           }),
         }
       ).catch(error => console.error('Failed to save to sheets:', error));
+
+      setAppState('results');
     } catch (error) {
       console.error('Error generating valuation:', error);
+      // Show error message and go back to form
+      setAppState('form');
+      alert(error instanceof Error ? error.message : 'Unable to generate valuation. Please try again.');
     }
   };
 
