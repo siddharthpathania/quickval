@@ -44,29 +44,36 @@ export async function sendToMakeWebhook(data: any) {
     // Send directly to Google Sheets
     console.log('📊 Sending to Google Sheets...');
     
-    // Try to send to Google Sheets using no-cors method (bypasses CORS and doesn't show response)
+    // Try to send to Google Sheets with proper error handling for Vercel
     try {
       console.log('📤 Attempting to send to Google Sheets...');
+      console.log('🔗 Webhook URL:', API_CONFIG.MAKE_WEBHOOK);
       
-      // Use fetch with no-cors to avoid showing response
-      const formData = new FormData();
-      Object.keys(leadData).forEach(key => {
-        formData.append(key, leadData[key]);
-      });
-      
-      // Send with no-cors to avoid displaying response
-      await fetch(API_CONFIG.MAKE_WEBHOOK, {
+      // Use fetch with proper headers for Vercel deployment
+      const response = await fetch(API_CONFIG.MAKE_WEBHOOK, {
         method: 'POST',
-        body: formData,
-        mode: 'no-cors'
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify(leadData),
+        mode: 'cors' // Use cors mode for better error handling
       });
       
-      console.log('✅ Data sent to Google Sheets');
-      return { 
-        status: 'success', 
-        data: 'sent_to_sheets',
-        message: 'Lead captured successfully!'
-      };
+      if (response.ok) {
+        const result = await response.json();
+        console.log('✅ Data sent to Google Sheets successfully:', result);
+        return { 
+          status: 'success', 
+          data: result,
+          message: 'Lead captured successfully!'
+        };
+      } else {
+        console.error('❌ Google Sheets request failed:', response.status, response.statusText);
+        const errorText = await response.text();
+        console.error('❌ Error response:', errorText);
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
       
     } catch (sheetsError) {
       console.warn('⚠️ Google Sheets failed, trying alternative method...', sheetsError);
