@@ -1,10 +1,10 @@
 const TelegramBot = require('node-telegram-bot-api');
 const axios = require('axios');
 
-// Bot configuration
-const TELEGRAM_BOT_TOKEN = '8475219406:AAHjoD-TXrxww4SvuVPVlP0Mfh4m2yVPRro';
-const CHAT_ID = '1298968879';
-const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyXOE7KsrYtseYxX4_djd46KeCR2TPgn2sLnqxzEp6wKX8_-s0FQuys5qjb6fWSFvxD/exec';
+// Bot configuration - Use environment variables for security
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || 'YOUR_TELEGRAM_BOT_TOKEN_HERE';
+const CHAT_ID = process.env.TELEGRAM_CHAT_ID || 'YOUR_CHAT_ID_HERE';
+const GOOGLE_APPS_SCRIPT_URL = process.env.GOOGLE_APPS_SCRIPT_URL || 'https://script.google.com/macros/s/AKfycbyXOE7KsrYtseYxX4_djd46KeCR2TPgn2sLnqxzEp6wKX8_-s0FQuys5qjb6fWSFvxD/exec';
 
 // Initialize Telegram bot
 const bot = new TelegramBot(TELEGRAM_BOT_TOKEN, { polling: true });

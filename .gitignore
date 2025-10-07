@@ -127,3 +127,21 @@ supabase/.temp
 
 # Local development files
 .env.example
+
+# Security: Protect all sensitive configuration files
+**/config.json
+**/secrets.json
+**/credentials.json
+**/*-key.json
+**/*-token.json
+**/*-secret.json
+
+# Telegram bot environment files
+telegram-bot/.env
+telegram-bot/.env.local
+telegram-bot/.env.production
+
+# Google Apps Script sensitive files
+GoogleAppsScript/config.gs
+GoogleAppsScript/secrets.gs
+GoogleAppsScript/credentials.gs

@@ -2,14 +2,14 @@ const TelegramBot = require('node-telegram-bot-api');
 const { GoogleSpreadsheet } = require('google-spreadsheet');
 const { JWT } = require('google-auth-library');
 
-// Bot configuration
-const TELEGRAM_BOT_TOKEN = '8475219406:AAHjoD-TXrxww4SvuVPVlP0Mfh4m2yVPRro';
-const CHAT_ID = '1298968879';
-const SHEET_ID = '1kYUTbP8FFnOcKPiGti69h7nwiXBdC96lBzNtb-KifuY';
+// Bot configuration - Use environment variables for security
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || 'YOUR_TELEGRAM_BOT_TOKEN_HERE';
+const CHAT_ID = process.env.TELEGRAM_CHAT_ID || 'YOUR_CHAT_ID_HERE';
+const SHEET_ID = process.env.GOOGLE_SHEET_ID || '1kYUTbP8FFnOcKPiGti69h7nwiXBdC96lBzNtb-KifuY';
 
-// Google Sheets service account credentials (you'll need to create this)
-const SERVICE_ACCOUNT_EMAIL = 'your-service-account@your-project.iam.gserviceaccount.com';
-const SERVICE_ACCOUNT_PRIVATE_KEY = '-----BEGIN PRIVATE KEY-----\nYOUR_PRIVATE_KEY_HERE\n-----END PRIVATE KEY-----';
+// Google Sheets service account credentials - Use environment variables
+const SERVICE_ACCOUNT_EMAIL = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL || 'your-service-account@your-project.iam.gserviceaccount.com';
+const SERVICE_ACCOUNT_PRIVATE_KEY = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY || '-----BEGIN PRIVATE KEY-----\nYOUR_PRIVATE_KEY_HERE\n-----END PRIVATE KEY-----';
 
 // Initialize Telegram bot
 const bot = new TelegramBot(TELEGRAM_BOT_TOKEN, { polling: true });
