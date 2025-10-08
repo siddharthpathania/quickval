@@ -33,19 +33,35 @@ const CONFIG = {
 /**
  * Main POST handler for incoming lead data
  * @param {Object} e - Event object containing POST data
- * @return {Object} JSON response
+ * @return {Object} JSON response with CORS headers
  */
 function doPost(e) {
   try {
-    // Parse JSON from POST request body
-    const leadData = JSON.parse(e.postData.contents);
+    let leadData;
+    
+    // Handle different content types
+    if (e.postData && e.postData.contents) {
+      try {
+        // Try to parse as JSON first
+        leadData = JSON.parse(e.postData.contents);
+      } catch (jsonError) {
+        // If JSON parsing fails, try to parse as form data
+        console.log('JSON parsing failed, trying form data parsing...');
+        leadData = parseFormData(e.postData.contents);
+      }
+    } else if (e.parameter) {
+      // Handle form data from URLSearchParams
+      leadData = e.parameter;
+    } else {
+      throw new Error('No data received');
+    }
     
     // Log incoming data for debugging
     console.log('Received lead data:', JSON.stringify(leadData, null, 2));
     
     // Validate required fields
     if (!validateLeadData(leadData)) {
-      return createJsonResponse('error', 'Missing required fields', 400);
+      return createJsonResponseWithCORS('error', 'Missing required fields', 400);
     }
     
     // Process the lead data
@@ -55,24 +71,57 @@ function doPost(e) {
       // Send notifications asynchronously
       sendNotificationsAsync(leadData);
       
-      return createJsonResponse('ok', 'Lead captured successfully', 200);
+      return createJsonResponseWithCORS('ok', 'Lead captured successfully', 200);
     } else {
-      return createJsonResponse('error', result.message, 500);
+      return createJsonResponseWithCORS('error', result.message, 500);
     }
     
   } catch (error) {
     console.error('Error processing lead:', error);
-    return createJsonResponse('error', 'Internal server error: ' + error.message, 500);
+    return createJsonResponseWithCORS('error', 'Internal server error: ' + error.message, 500);
   }
 }
 
 /**
  * GET handler for testing the endpoint
  * @param {Object} e - Event object
- * @return {Object} JSON response
+ * @return {Object} JSON response with CORS headers
  */
 function doGet(e) {
-  return createJsonResponse('ok', 'LeadCapture endpoint is running', 200);
+  return createJsonResponseWithCORS('ok', 'LeadCapture endpoint is running', 200);
+}
+
+/**
+ * OPTIONS handler for CORS preflight requests
+ * @param {Object} e - Event object
+ * @return {Object} Response with CORS headers
+ */
+function doOptions(e) {
+  return ContentService
+    .createTextOutput('')
+    .setMimeType(ContentService.MimeType.TEXT)
+    .setHeader('Access-Control-Allow-Origin', '*')
+    .setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+    .setHeader('Access-Control-Allow-Headers', 'Content-Type');
+}
+
+/**
+ * Parses form data from URLSearchParams format
+ * @param {string} formData - Form data string
+ * @return {Object} Parsed data object
+ */
+function parseFormData(formData) {
+  const data = {};
+  const pairs = formData.split('&');
+  
+  for (const pair of pairs) {
+    const [key, value] = pair.split('=');
+    if (key && value !== undefined) {
+      data[decodeURIComponent(key)] = decodeURIComponent(value);
+    }
+  }
+  
+  return data;
 }
 
 /**
@@ -308,6 +357,26 @@ const createJsonResponse = (status, message, code = 200) => {
       timestamp: new Date().toISOString()
     }))
     .setMimeType(ContentService.MimeType.JSON);
+};
+
+/**
+ * Creates a JSON response with CORS headers
+ * @param {string} status - Response status
+ * @param {string} message - Response message
+ * @param {number} code - HTTP status code
+ * @return {Object} JSON response object with CORS headers
+ */
+const createJsonResponseWithCORS = (status, message, code = 200) => {
+  return ContentService
+    .createTextOutput(JSON.stringify({
+      status: status,
+      message: message,
+      timestamp: new Date().toISOString()
+    }))
+    .setMimeType(ContentService.MimeType.JSON)
+    .setHeader('Access-Control-Allow-Origin', '*')
+    .setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+    .setHeader('Access-Control-Allow-Headers', 'Content-Type');
 };
 
 /**

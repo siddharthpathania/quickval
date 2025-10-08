@@ -1,18 +1,18 @@
 {
-  "name": "quickval",
+  "name": "engageo-landing-page",
   "private": true,
   "version": "1.0.0",
-  "description": "Professional home valuation platform with instant property assessments",
-  "keywords": ["real-estate", "property-valuation", "home-value", "react", "typescript"],
-  "author": "QuickVal Team",
+  "description": "Professional real estate landing page with instant property valuations",
+  "keywords": ["real-estate", "property-valuation", "home-value", "react", "typescript", "landing-page"],
+  "author": "Siddharth Pathania",
   "license": "MIT",
-  "homepage": "https://github.com/yourusername/quickval#readme",
+  "homepage": "https://github.com/siddharthpathania/engageo-landing-page#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/quickval.git"
+    "url": "https://github.com/siddharthpathania/engageo-landing-page.git"
   },
   "bugs": {
-    "url": "https://github.com/yourusername/quickval/issues"
+    "url": "https://github.com/siddharthpathania/engageo-landing-page/issues"
   },
   "type": "module",
   "scripts": {
@@ -98,7 +98,6 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
-    "lovable-tagger": "^1.1.10",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3",

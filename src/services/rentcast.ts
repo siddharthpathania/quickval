@@ -194,43 +194,50 @@ export const getRentCastValuation = async (
   console.log('🔍 Property data:', data);
   
   try {
-    // Try to get real RentCast data using GET method (correct for RentCast API)
-    const params = new URLSearchParams({
-      address: data.address,
-      bedrooms: data.bedrooms.toString(),
-      bathrooms: data.bathrooms.toString(),
-      propertyType: data.propertyType,
-    });
+    // Try to get real RentCast data using POST method (correct for RentCast API)
+    const rentCastUrl = `${API_CONFIG.RENTCAST.url}/properties/rental-estimate`;
     
-    const rentCastUrl = `${API_CONFIG.RENTCAST.url}/properties/rental-estimate?${params}`;
-    
-    console.log('📤 Sending GET request to RentCast API...');
+    console.log('📤 Sending POST request to RentCast API...');
     console.log('🔗 URL:', rentCastUrl);
     
-    // Use fetch with GET method (correct for RentCast API)
+    // Use fetch with POST method (correct for RentCast API)
     const response = await fetch(rentCastUrl, {
-      method: 'GET',
+      method: 'POST',
       headers: {
         'X-Api-Key': API_CONFIG.RENTCAST.key,
+        'Content-Type': 'application/json',
       },
-      mode: 'no-cors'
+      body: JSON.stringify({
+        address: data.address,
+        bedrooms: data.bedrooms,
+        bathrooms: data.bathrooms,
+        propertyType: data.propertyType,
+      }),
+      mode: 'cors'
     });
     
-    console.log('✅ RentCast request sent successfully');
-    
-    // Since we can't read the response with no-cors, we'll use a more sophisticated local calculation
-    // that takes into account the address to provide more accurate estimates
-    const enhancedValuation = calculateLocationBasedValuation(data);
-    console.log('🔍 Location-based valuation result:', enhancedValuation);
-    
-    return enhancedValuation;
+    if (response.ok) {
+      const result = await response.json();
+      console.log('✅ RentCast API response:', result);
+      
+      // Transform RentCast response to our format
+      return {
+        value: result.rentalEstimate || result.value || 0,
+        range: result.range || { low: 0, high: 0 },
+        confidence: result.confidence || 'high',
+        comparables: result.comparables || [],
+      };
+    } else {
+      console.warn('⚠️ RentCast API returned error:', response.status, response.statusText);
+      throw new Error(`RentCast API error: ${response.status}`);
+    }
     
   } catch (error) {
     console.warn('⚠️ RentCast API failed, using enhanced local calculation...', error);
     
     // Fallback to enhanced local calculation
-    const enhancedValuation = calculateEnhancedValuation(data);
-    console.log('🔍 Enhanced local valuation result:', enhancedValuation);
+    const enhancedValuation = calculateLocationBasedValuation(data);
+    console.log('🔍 Location-based valuation result:', enhancedValuation);
     
     return enhancedValuation;
   }

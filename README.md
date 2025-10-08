@@ -1,8 +1,8 @@
-# QuickVal - Professional Home Valuation Platform
+# Engageo Landing Page - Professional Real Estate Platform
 
-![QuickVal Logo](public/favicon.svg)
+![Engageo Logo](public/favicon.svg)
 
-A modern, professional home valuation platform built with React, TypeScript, and Vite. Get instant property valuations with advanced analytics, market insights, and seamless realtor integration.
+A modern, professional real estate landing page built with React, TypeScript, and Vite. Get instant property valuations with advanced analytics, market insights, and seamless realtor integration.
 
 ## 🏠 Features
 
