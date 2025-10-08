@@ -194,27 +194,25 @@ export const getRentCastValuation = async (
   console.log('🔍 Property data:', data);
   
   try {
-    // Try to get real RentCast data using no-cors method
-    const rentCastUrl = `${API_CONFIG.RENTCAST.url}/properties/rental-estimate`;
-    
-    // Prepare the request data
-    const requestData = {
+    // Try to get real RentCast data using GET method (correct for RentCast API)
+    const params = new URLSearchParams({
       address: data.address,
-      bedrooms: data.bedrooms,
-      bathrooms: data.bathrooms,
+      bedrooms: data.bedrooms.toString(),
+      bathrooms: data.bathrooms.toString(),
       propertyType: data.propertyType,
-    };
+    });
     
-    console.log('📤 Sending request to RentCast API...');
+    const rentCastUrl = `${API_CONFIG.RENTCAST.url}/properties/rental-estimate?${params}`;
     
-    // Use fetch with no-cors to avoid CORS issues
+    console.log('📤 Sending GET request to RentCast API...');
+    console.log('🔗 URL:', rentCastUrl);
+    
+    // Use fetch with GET method (correct for RentCast API)
     const response = await fetch(rentCastUrl, {
-      method: 'POST',
+      method: 'GET',
       headers: {
-        'Content-Type': 'application/json',
         'X-Api-Key': API_CONFIG.RENTCAST.key,
       },
-      body: JSON.stringify(requestData),
       mode: 'no-cors'
     });
     
